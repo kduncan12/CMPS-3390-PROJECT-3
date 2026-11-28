@@ -1,0 +1,112 @@
+const rooms = new Map();
+
+const TOPICS = ["pokemon"];
+const LIMITS = {
+  lives: { min: 1, max: 5, default: 3 },
+  timer: { min: 5, max: 30, default: 10 },
+  maxPlayers: { min: 2, max: 8, default: 4 },
+};
+
+function generateCode() {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let code;
+  do {
+    code = "";
+    for (let i = 0; i < 4; i++) {
+      code += letters[Math.floor(Math.random() * letters.length)];
+    }
+  } while (rooms.has(code));
+  return code;
+}
+
+function cleanNickname(nickname) {
+  if (typeof nickname !== "string") return null;
+  const name = nickname.trim();
+  if (name.length < 1 || name.length > 15) return null;
+  return name;
+}
+
+function cleanSetting(value, limits) {
+  if (value === undefined) return limits.default;
+  if (!Number.isInteger(value)) return null;
+  if (value < limits.min || value > limits.max) return null;
+  return value;
+}
+
+function createRoom(socketId, nickname, topic, settings) {
+  const name = cleanNickname(nickname);
+  if (!name) return { error: "Nickname must be 1-15 characters." };
+  if (!TOPICS.includes(topic)) return { error: "Unknown topic." };
+
+  const input = settings && typeof settings === "object" ? settings : {};
+  const lives = cleanSetting(input.lives, LIMITS.lives);
+  const timer = cleanSetting(input.timer, LIMITS.timer);
+  const maxPlayers = cleanSetting(input.maxPlayers, LIMITS.maxPlayers);
+  if (lives === null || timer === null || maxPlayers === null) {
+    return { error: "Invalid room settings." };
+  }
+
+  const room = {
+    code: generateCode(),
+    host: socketId,
+    topic: topic,
+    settings: { lives, timer, maxPlayers },
+    status: "waiting",
+    players: [{ id: socketId, nickname: name }],
+  };
+  rooms.set(room.code, room);
+  return { room };
+}
+
+function joinRoom(code, socketId, nickname) {
+  const name = cleanNickname(nickname);
+  if (!name) return { error: "Nickname must be 1-15 characters." };
+
+  const roomCode = String(code || "").trim().toUpperCase();
+  const room = rooms.get(roomCode);
+  if (!room) return { error: "That room doesn't exist." };
+  if (room.status !== "waiting") return { error: "That game already started." };
+  if (room.players.length >= room.settings.maxPlayers) {
+    return { error: "That room is full." };
+  }
+
+  const taken = room.players.some(
+    (p) => p.nickname.toLowerCase() === name.toLowerCase()
+  );
+  if (taken) return { error: "That nickname is already taken in this room." };
+
+  room.players.push({ id: socketId, nickname: name });
+  return { room };
+}
+
+function leaveRoom(socketId) {
+  for (const room of rooms.values()) {
+    const index = room.players.findIndex((p) => p.id === socketId);
+    if (index === -1) continue;
+
+    room.players.splice(index, 1);
+
+    if (room.players.length === 0) {
+      rooms.delete(room.code);
+      return { code: room.code, room: null };
+    }
+    if (room.host === socketId) {
+      room.host = room.players[0].id;
+    }
+    return { code: room.code, room };
+  }
+  return null;
+}
+
+function publicRoomData(room) {
+  return {
+    code: room.code,
+    host: room.host,
+    topic: room.topic,
+    settings: room.settings,
+    status: room.status,
+    players: room.players,
+  };
+}
+
+module.exports = { createRoom, joinRoom, leaveRoom, publicRoomData };
