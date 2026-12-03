@@ -35,7 +35,7 @@ function sendTurnUpdate(room) {
   const current = rooms.getCurrentPlayer(room);
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
-    prompt: "Name a Fire-type Pokemon (placeholder)",
+    prompt: "Type 1 (correct) or 2 (wrong) - placeholder",
     timeLimit: room.settings.timer,
   });
 }
@@ -92,6 +92,23 @@ io.on("connection", (socket) => {
     });
     sendTurnUpdate(room);
   });
+
+  // submit answer - player sends a guess: tells everyone the result, then annonuce the next turn
+  socket.on("submit-answer", (data) => {
+    const { answer } = data || {};
+    const result = rooms.submitAnswer(socket.id, answer);
+    if (result.error) {
+      socket.emit("error-message", { message: result.error });
+      return;
+    }
+
+    io.to(result.room.code).emit("answer-result", {
+      player: { id: result.player.id, nickname: result.player.nickname },
+      answer: result.answer,
+      correct: result.correct,
+    });
+    sendTurnUpdate(result.room);
+  })
 
   // leave room
   socket.on("leave-room", () => {

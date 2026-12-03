@@ -155,6 +155,38 @@ function nextTurn(room) {
   return null;
 }
 
+// ----------- PLACEHOLDER ANSWER CHECK --------------
+// for now "1" is a correct and anything else is considered a wrong answer
+function isCorrectAnswer(answer) {
+  return answer === "1";
+}
+
+// ---------- Submit an answer ----------
+// Check it's the player's turn, judges the answer, then moves the turn forward
+function submitAnswer(socketId, answer) {
+  const room = findRoomBySocket(socketId);
+  if (!room) return { error: "You're not in a room." };
+  if (room.status !== "playing") return {error: "The game hasn't started." };
+
+  const player = getCurrentPlayer(room);
+  if (player.id !== socketId) return {error: "It's not your turn." };
+
+  if (typeof answer !== "string") return { error: "Answer must be a text." };
+  const cleaned = answer.trim();
+  if (cleaned.length < 1 || cleaned.length > 30) {
+    return { error: "Answer must be 1-30 characters." };
+  }
+
+  const correct = isCorrectAnswer(cleaned);
+  
+  // Only a correct answers moved the turn forward
+  if (correct) {
+    nextTurn(room);
+  }
+  return {room, player, answer: cleaned, correct };
+}
+
+
 // Data that is safe to send to the players
 function publicRoomData(room) {
   return {
@@ -175,4 +207,6 @@ module.exports = {
   startGame,
   getCurrentPlayer,
   nextTurn, 
-  publicRoomData };
+  submitAnswer,
+  publicRoomData 
+};
