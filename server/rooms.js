@@ -1,5 +1,7 @@
+// Every room lives in this Map, keyed by its 4-letter code
 const rooms = new Map();
 
+// Allowed values
 const TOPICS = ["pokemon"];
 const LIMITS = {
   lives: { min: 1, max: 5, default: 3 },
@@ -7,6 +9,7 @@ const LIMITS = {
   maxPlayers: { min: 2, max: 8, default: 4 },
 };
 
+// Room Code Generator
 function generateCode() {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   let code;
@@ -19,6 +22,8 @@ function generateCode() {
   return code;
 }
 
+// Validation Helpers
+// nickname must be a string with 1-15 characters
 function cleanNickname(nickname) {
   if (typeof nickname !== "string") return null;
   const name = nickname.trim();
@@ -26,6 +31,7 @@ function cleanNickname(nickname) {
   return name;
 }
 
+// Settings must be a whole number inside its limits
 function cleanSetting(value, limits) {
   if (value === undefined) return limits.default;
   if (!Number.isInteger(value)) return null;
@@ -33,6 +39,8 @@ function cleanSetting(value, limits) {
   return value;
 }
 
+// Creates a room
+// Validates input, then builds a room with the host as the first player
 function createRoom(socketId, nickname, topic, settings) {
   const name = cleanNickname(nickname);
   if (!name) return { error: "Nickname must be 1-15 characters." };
@@ -58,6 +66,8 @@ function createRoom(socketId, nickname, topic, settings) {
   return { room };
 }
 
+
+// Join a room - Checks the room code, status, size, and nickname before adding the player
 function joinRoom(code, socketId, nickname) {
   const name = cleanNickname(nickname);
   if (!name) return { error: "Nickname must be 1-15 characters." };
@@ -79,6 +89,7 @@ function joinRoom(code, socketId, nickname) {
   return { room };
 }
 
+// leave a room - removes the player, deletes the room if empty, and passes the host role if needed
 function leaveRoom(socketId) {
   for (const room of rooms.values()) {
     const index = room.players.findIndex((p) => p.id === socketId);
@@ -98,6 +109,53 @@ function leaveRoom(socketId) {
   return null;
 }
 
+
+// finds a player's room
+// looks through all rooms for the one that has this player in it
+function findRoomBySocket(socketId) {
+  for (const room of rooms.values()) {
+    if (room.players.some((p) => p.id === socketId)) return room;
+  }
+  return null;
+}
+
+// Start the game
+// Only the host can start the game, and only with 2+ players, set lives and the first turn
+function startGame(socketId) {
+  const room = findRoomBySocket(socketId);
+  if (!room) return { error: "You're not in a room."};
+  if (room.host !== socketId) return { error: "Only the host can start the game."};
+  if (room.status != "waiting") return { error: "The game already started."}
+  if (room.players.length < 2) return { error: "At least 2 players are needed." };
+
+  room.status = "playing";
+  room.turnIndex = 0;
+  room.players.forEach((p) => {
+    p.lives = room.settings.lives;
+  });
+  return { room };
+}
+
+// ------ Player turn helpers ------
+
+// whose turn is it right now
+function getCurrentPlayer(room) {
+  return room.players[room.turnIndex];
+}
+
+// Moves to the next player who still has lives left (not used yet)
+function nextTurn(room) {
+  for (let i = 1; i <= room.players.length; i++) {
+    const index = (room.turnIndex + i) % room.players.length;
+    if (room.players[index].lives > 0) {
+      room.turnIndex = index;
+      return room.players[index];
+    }
+  }
+  return null;
+}
+
+// Data that is safe to send to the players
 function publicRoomData(room) {
   return {
     code: room.code,
@@ -109,4 +167,12 @@ function publicRoomData(room) {
   };
 }
 
-module.exports = { createRoom, joinRoom, leaveRoom, publicRoomData };
+// Exports - everything that index.js is allowed to use
+module.exports = { 
+  createRoom, 
+  joinRoom, 
+  leaveRoom,
+  startGame,
+  getCurrentPlayer,
+  nextTurn, 
+  publicRoomData };
