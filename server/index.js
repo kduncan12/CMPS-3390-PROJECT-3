@@ -5,6 +5,7 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const rooms = require("./rooms");
 const game = require("./game");
+const { getPrompt } = require("./prompts");
 
 const { MIN_PASS_SECONDS, NEXT_GAME_SECONDS } = require("./config");
 const {
@@ -46,7 +47,7 @@ function sendTurnUpdate(room) {
   if (!current) return;
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
-    prompt: "Type 1 (correct) or 2 (wrong) - placeholder",
+    prompt: getPrompt(room),
   });
 }
 

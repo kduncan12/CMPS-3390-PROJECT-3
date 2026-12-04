@@ -1,4 +1,5 @@
 const { findRoomBySocket } = require("./rooms");
+const { isCorrectAnswer } = require("./prompts");
 
 // Start the game
 // Only the host can start the game, and only with 2+ players, set lives and the first turn
@@ -36,12 +37,6 @@ function nextTurn(room) {
   return null;
 }
 
-// ----------- PLACEHOLDER ANSWER CHECK --------------
-// for now "1" is a correct and anything else is considered a wrong answer
-function isCorrectAnswer(answer) {
-  return answer === "1";
-}
-
 // ---------- Submit an answer ----------
 // Check it's the player's turn, judges the answer, then moves the turn forward
 function submitAnswer(socketId, answer) {
@@ -60,7 +55,7 @@ function submitAnswer(socketId, answer) {
     return { error: "Answer must be 1-30 characters." };
   }
 
-  const correct = isCorrectAnswer(cleaned);
+  const correct = isCorrectAnswer(cleaned, room);
 
   // Only a correct answers moved the turn forward
   if (correct) {
