@@ -4,6 +4,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 const rooms = require("./rooms");
+const game = require("./game");
 
 const { MIN_PASS_SECONDS, NEXT_GAME_SECONDS } = require("./config");
 const {
@@ -40,7 +41,7 @@ function leaveCurrentRoom(socket) {
 
 // Sends the current player, a placeholder prompt, and the time limit to the room
 function sendTurnUpdate(room) {
-  const current = rooms.getCurrentPlayer(room);
+  const current = game.getCurrentPlayer(room);
   //check: do nothing if there is no current player
   if (!current) return;
   io.to(room.code).emit("turn-update", {
@@ -71,7 +72,7 @@ function startNextGame(room) {
   // Do nothing if everyone left while we were waiting
   if (room.players.length === 0) return;
 
-  const started = rooms.restartGame(room);
+  const started = game.restartGame(room);
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
   if (!started) return;
 
@@ -90,11 +91,11 @@ function handleBombExploded(room) {
   if (room.players.length === 0 || room.status !== "playing") return;
 
   // Do nothing id the current player is gone
-  const player = rooms.getCurrentPlayer(room);
+  const player = game.getCurrentPlayer(room);
   if (!player) return;
 
   // The player whose turn it was loses a life
-  const livesLeft = rooms.loseLife(player);
+  const livesLeft = game.loseLife(player);
   const who = { id: player.id, nickname: player.nickname };
 
   io.to(room.code).emit("bomb-exploded", {
@@ -106,13 +107,13 @@ function handleBombExploded(room) {
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
 
   // Check for a winner: if one or no players have lives left, the game is over
-  const alive = rooms.getAlivePlayers(room);
+  const alive = game.getAlivePlayers(room);
   if (alive.length <= 1) {
     endGame(room, alive[0]);
     return;
   }
 
-  rooms.nextTurn(room);
+  game.nextTurn(room);
   sendTurnUpdate(room);
   startBomb(room, randomBombMs());
 }
@@ -157,7 +158,7 @@ io.on("connection", (socket) => {
 
   // start game - host starts the game: send the new room status, the game start, and the first turn
   socket.on("start-game", () => {
-    const result = rooms.startGame(socket.id);
+    const result = game.startGame(socket.id);
     if (result.error) {
       socket.emit("error-message", { message: result.error });
       return;
@@ -176,7 +177,7 @@ io.on("connection", (socket) => {
   // submit answer - player sends a guess: tells everyone the result, then annonuce the next turn
   socket.on("submit-answer", (data) => {
     const { answer } = data || {};
-    const result = rooms.submitAnswer(socket.id, answer);
+    const result = game.submitAnswer(socket.id, answer);
     if (result.error) {
       socket.emit("error-message", { message: result.error });
       return;
