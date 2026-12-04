@@ -5,12 +5,13 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const rooms = require("./rooms");
 
+const { MIN_PASS_SECONDS, NEXT_GAME_SECONDS } = require("./config");
 const {
-  BOMB_MIN_SECONDS,
-  BOMB_MAX_SECONDS,
-  MIN_PASS_SECONDS,
-  NEXT_GAME_SECONDS,
-} = require("./config");
+  setExplodeHandler,
+  clearTurnTimer,
+  randomBombMs,
+  startBomb,
+} = require("./bomb");
 
 // Express setup
 const app = express();
@@ -46,30 +47,6 @@ function sendTurnUpdate(room) {
     currentPlayer: { id: current.id, nickname: current.nickname },
     prompt: "Type 1 (correct) or 2 (wrong) - placeholder",
   });
-}
-
-// Cancels the running timer, if there is one
-function clearTurnTimer(room) {
-  if (room.turnTimer) {
-    clearTimeout(room.turnTimer);
-    room.turnTimer = null;
-  }
-}
-
-// Random Bomb Length
-function randomBombMs() {
-  const seconds =
-    BOMB_MIN_SECONDS + Math.random() * (BOMB_MAX_SECONDS - BOMB_MIN_SECONDS);
-  return Math.round(seconds * 1000);
-}
-
-// Starts bomb
-function startBomb(room, ms) {
-  clearTurnTimer(room);
-  room.bombEndsAt = Date.now() + ms;
-  room.turnTimer = setTimeout(() => {
-    handleBombExploded(room);
-  }, ms);
 }
 
 // Stops the bomb, marks the room as finished, announces the winner,
@@ -139,6 +116,8 @@ function handleBombExploded(room) {
   sendTurnUpdate(room);
   startBomb(room, randomBombMs());
 }
+
+setExplodeHandler(handleBombExploded);
 
 // ---- Player Connections ----
 // Runs for each player who connects
