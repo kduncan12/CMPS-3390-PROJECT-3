@@ -1,4 +1,5 @@
 const { TOPICS, LIMITS } = require("./config");
+const { cleanNickname, cleanSetting } = require("./validation");
 
 // Every room lives in this Map, keyed by its 4-letter code
 const rooms = new Map();
@@ -14,23 +15,6 @@ function generateCode() {
     }
   } while (rooms.has(code));
   return code;
-}
-
-// Validation Helpers
-// nickname must be a string with 1-15 characters
-function cleanNickname(nickname) {
-  if (typeof nickname !== "string") return null;
-  const name = nickname.trim();
-  if (name.length < 1 || name.length > 15) return null;
-  return name;
-}
-
-// Settings must be a whole number inside its limits
-function cleanSetting(value, limits) {
-  if (value === undefined) return limits.default;
-  if (!Number.isInteger(value)) return null;
-  if (value < limits.min || value > limits.max) return null;
-  return value;
 }
 
 // Creates a room
