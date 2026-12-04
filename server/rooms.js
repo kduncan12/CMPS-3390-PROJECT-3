@@ -1,12 +1,10 @@
+const { TOPICS, LIMITS } = require("./config");
+const { cleanNickname, cleanSetting } = require("./validation");
+
+// Every room lives in this Map, keyed by its 4-letter code
 const rooms = new Map();
 
-const TOPICS = ["pokemon"];
-const LIMITS = {
-  lives: { min: 1, max: 5, default: 3 },
-  timer: { min: 5, max: 30, default: 10 },
-  maxPlayers: { min: 2, max: 8, default: 4 },
-};
-
+// Room Code Generator
 function generateCode() {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   let code;
@@ -19,20 +17,8 @@ function generateCode() {
   return code;
 }
 
-function cleanNickname(nickname) {
-  if (typeof nickname !== "string") return null;
-  const name = nickname.trim();
-  if (name.length < 1 || name.length > 15) return null;
-  return name;
-}
-
-function cleanSetting(value, limits) {
-  if (value === undefined) return limits.default;
-  if (!Number.isInteger(value)) return null;
-  if (value < limits.min || value > limits.max) return null;
-  return value;
-}
-
+// Creates a room
+// Validates input, then builds a room with the host as the first player
 function createRoom(socketId, nickname, topic, settings) {
   const name = cleanNickname(nickname);
   if (!name) return { error: "Nickname must be 1-15 characters." };
@@ -58,6 +44,8 @@ function createRoom(socketId, nickname, topic, settings) {
   return { room };
 }
 
+
+// Join a room - Checks the room code, status, size, and nickname before adding the player
 function joinRoom(code, socketId, nickname) {
   const name = cleanNickname(nickname);
   if (!name) return { error: "Nickname must be 1-15 characters." };
@@ -79,12 +67,19 @@ function joinRoom(code, socketId, nickname) {
   return { room };
 }
 
+// leave a room - removes the player, deletes the room if empty, and passes the host role if needed
 function leaveRoom(socketId) {
   for (const room of rooms.values()) {
     const index = room.players.findIndex((p) => p.id === socketId);
     if (index === -1) continue;
 
     room.players.splice(index, 1);
+
+    if (index < room.turnIndex) {
+      room.turnIndex -= 1;
+    } else if (index === room.turnIndex && room.turnIndex >= room.players.length) {
+      room.turnIndex = 0;
+    }
 
     if (room.players.length === 0) {
       rooms.delete(room.code);
@@ -98,6 +93,17 @@ function leaveRoom(socketId) {
   return null;
 }
 
+
+// finds a player's room
+// looks through all rooms for the one that has this player in it
+function findRoomBySocket(socketId) {
+  for (const room of rooms.values()) {
+    if (room.players.some((p) => p.id === socketId)) return room;
+  }
+  return null;
+}
+
+// Data that is safe to send to the players
 function publicRoomData(room) {
   return {
     code: room.code,
@@ -109,4 +115,11 @@ function publicRoomData(room) {
   };
 }
 
-module.exports = { createRoom, joinRoom, leaveRoom, publicRoomData };
+// Exports - everything that index.js is allowed to use
+module.exports = {
+  createRoom,
+  joinRoom,
+  leaveRoom,
+  findRoomBySocket,
+  publicRoomData
+};

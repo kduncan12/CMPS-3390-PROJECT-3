@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Room test</title>
 </head>
+
 <body style="font-family: sans-serif; padding: 16px">
   <h2>Room test page</h2>
   <input id="nickname" placeholder="Nickname" />
@@ -12,10 +14,16 @@
   <br /><br />
   <button id="create">Create room</button>
   <button id="join">Join room</button>
+  <button id="start">Start game</button>
   <button id="leave">Leave room</button>
+  <br /><br />
+  <input id="answer" placeholder="Answer (1 = correct)" />
+  <button id="submit">Submit answer</button>
   <p id="error" style="color: red"></p>
   <h3 id="roomTitle"></h3>
   <ul id="players"></ul>
+  <h3>Game events</h3>
+  <ul id="log"></ul>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
@@ -23,16 +31,23 @@
 
     const nicknameInput = document.getElementById("nickname");
     const codeInput = document.getElementById("code");
+    const answerInput = document.getElementById("answer");
     const errorText = document.getElementById("error");
     const roomTitle = document.getElementById("roomTitle");
     const playerList = document.getElementById("players");
+    const log = document.getElementById("log");
+
+    function addLog(text) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      log.appendChild(li);
+    }
 
     document.getElementById("create").onclick = () => {
       errorText.textContent = "";
       socket.emit("create-room", {
         nickname: nicknameInput.value,
         topic: "pokemon",
-        settings: { lives: 3, timer: 10, maxPlayers: 4 },
       });
     };
 
@@ -44,6 +59,18 @@
       });
     };
 
+    document.getElementById("start").onclick = () => {
+      errorText.textContent = "";
+      socket.emit("start-game");
+    }
+
+    // Submit answer button
+    document.getElementById("submit").onclick = () => {
+      errorText.textContent = "";
+      socket.emit("submit-answer", { answer: answerInput.value });
+      answerInput.value = "";
+    };
+
     document.getElementById("leave").onclick = () => {
       socket.emit("leave-room");
       roomTitle.textContent = "";
@@ -51,13 +78,51 @@
     };
 
     socket.on("room-update", (room) => {
-      roomTitle.textContent = "Room " + room.code;
+      roomTitle.textContent = "Room " + room.code + " (" + room.status + ")";
       playerList.innerHTML = "";
       room.players.forEach((p) => {
         const li = document.createElement("li");
-        li.textContent = p.nickname + (p.id === room.host ? " (host)" : "");
+        let text = p.nickname + (p.id === room.host ? " (host)" : "");
+        if (p.lives !== undefined) text += " - lives: " + p.lives;
+        li.textContent = text;
         playerList.appendChild(li);
       });
+    });
+
+
+    socket.on("game-started", (data) => {
+      addLog("game-started, lives: " + data.lives);
+    });
+
+    // log whose turn it is and the prompt
+    socket.on("turn-update", (data) => {
+      addLog("turn-update: " + data.currentPlayer.nickname + " | " + data.prompt);
+    });
+
+    // answer-result: log who answered, what they said, and if it was correct
+    socket.on("answer-result", (data) => {
+      addLog(
+        "answer-result: " + data.player.nickname + " said '" + data.answer +
+        "' - " + (data.correct ? "correct" : "wrong")
+      );
+    });
+
+    // bomb-exploded: log who ran out of time
+    socket.on("bomb-exploded", (data) => {
+      addLog("bomb-exploded on " + data.player.nickname);
+    });
+
+    // life-lost: log who lost a life and how many they have left
+    socket.on("life-lost", (data) => {
+      addLog(data.player.nickname + " lost a life, lives left: " + data.livesLeft);
+    });
+
+    // game-over: log who won and when the next game starts
+    socket.on("game-over", (data) => {
+      addLog(
+        "game-over, winner: " + (data.winner ? data.winner.nickname : "nobody") +
+        " | next game in " + data.nextGameIn + "s"
+      );
     });
 
     socket.on("error-message", (data) => {
@@ -65,4 +130,5 @@
     });
   </script>
 </body>
+
 </html>
