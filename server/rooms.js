@@ -143,7 +143,7 @@ function getCurrentPlayer(room) {
   return room.players[room.turnIndex];
 }
 
-// Moves to the next player who still has lives left (not used yet)
+// Moves to the next player who still has lives left
 function nextTurn(room) {
   for (let i = 1; i <= room.players.length; i++) {
     const index = (room.turnIndex + i) % room.players.length;

@@ -19,6 +19,14 @@ app.get("/", (req, res) => {
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+//------- BOMB TIMER RULES ---------
+// The bomb starts with a random time in seconds
+// When passed with less than MIN_PASS seconds left, the next player gets min_pass_seconds
+// default: min 10 and max 30
+const BOMB_MIN_SECONDS = 10;
+const BOMB_MAX_SECONDS = 30;
+const MIN_PASS_SECONDS = 5;
+
 // removes the player from their room and tells everyone left in it
 function leaveCurrentRoom(socket) {
   const result = rooms.leaveRoom(socket.id);
@@ -36,8 +44,51 @@ function sendTurnUpdate(room) {
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
     prompt: "Type 1 (correct) or 2 (wrong) - placeholder",
-    timeLimit: room.settings.timer,
+    //timeLimit: room.settings.timer,
   });
+}
+
+// Cancels the running timer, if there is one
+function clearTurnTimer(room) {
+  if (room.turnTimer) {
+    clearTimeout(room.turnTimer);
+    room.turnTimer = null;
+  }
+}
+
+// Random Bomb Length
+function randomBombMs() {
+  const seconds = 
+    BOMB_MIN_SECONDS + Math.random() * (BOMB_MAX_SECONDS - BOMB_MIN_SECONDS);
+  return Math.round(seconds * 1000);
+}
+
+// Starts bomb
+function startBomb(room, ms) {
+  clearTurnTimer(room);
+  room.bombEndsAt = Date.now() + ms;
+  room.turnTimer = setTimeout(() => {
+    handleBombExploded(room);
+  }, ms);
+}
+
+// Announces the explosion, passes the turn, and starts a new random bomb
+// (the player doesn't lose a life yet, that comes in the next place)
+function handleBombExploded(room) {
+  // Do nothing if th eroom is empty or the game isn't running anymore
+  if (room.players.length === 0 || room.status !== "playing") return;
+
+  // Do nothing id the current player is gone
+  const player = rooms.getCurrentPlayer(room);
+  if (!player) return;
+
+  io.to(room.code).emit("bomb-exploded", {
+    player : { id: player.id, nickname: player.nickname },
+  });
+
+  rooms.nextTurn(room);
+  sendTurnUpdate(room);
+  startBomb(room, randomBombMs());
 }
 
 // ---- Player Connections ----
@@ -91,6 +142,7 @@ io.on("connection", (socket) => {
       lives: room.settings.lives,
     });
     sendTurnUpdate(room);
+    startBomb(room, randomBombMs());
   });
 
   // submit answer - player sends a guess: tells everyone the result, then annonuce the next turn
@@ -107,7 +159,14 @@ io.on("connection", (socket) => {
       answer: result.answer,
       correct: result.correct,
     });
-    sendTurnUpdate(result.room);
+    
+    // The bomb keeps its remaining time, but the next player always gets at least MIN_PASS seconds
+    // A wrong answer changes nothing, so the player can try again
+    if (result.correct) {
+      const remaining = result.room.bombEndsAt - Date.now();
+      startBomb(result.room, Math.max(remaining, MIN_PASS_SECONDS * 1000));
+      sendTurnUpdate(result.room);
+    }
   })
 
   // leave room

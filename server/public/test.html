@@ -95,11 +95,9 @@
       addLog("game-started, lives: " + data.lives);
     });
 
+    // log whose turn it is and the prompt
     socket.on("turn-update", (data) => {
-      addLog(
-        "turn-update: " + data.currentPlayer.nickname +
-        " | " + data.prompt + " | " + data.timeLimit + "s"
-      );
+      addLog("turn-update: " + data.currentPlayer.nickname + " | " + data.prompt);
     });
 
     // answer-result: log who answered, what they said, and if it was correct
@@ -108,6 +106,11 @@
         "answer-result: " + data.player.nickname + " said '" + data.answer +
         "' - " + (data.correct ? "correct" : "wrong")
       );
+    });
+
+    // bomb-exploded: log who ran out of time
+    socket.on("bomb-exploded", (data) => {
+      addLog("bomb-exploded on " + data.player.nickname);
     });
 
     socket.on("error-message", (data) => {
