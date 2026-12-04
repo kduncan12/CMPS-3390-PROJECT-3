@@ -113,6 +113,11 @@
       addLog("bomb-exploded on " + data.player.nickname);
     });
 
+    // life-lost: log who lost a life and how many they have left
+    socket.on("life-lost", (data) => {
+      addLog(data.player.nickname + " lost a life, lives left: " + data.livesLeft);
+    });
+
     socket.on("error-message", (data) => {
       errorText.textContent = data.message;
     });

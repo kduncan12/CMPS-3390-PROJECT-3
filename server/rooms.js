@@ -186,6 +186,11 @@ function submitAnswer(socketId, answer) {
   return {room, player, answer: cleaned, correct };
 }
 
+// takes one life from the player (never below 0) and returns how many are left
+function loseLife(player) {
+  if (player.lives > 0) player.lives -= 1;
+  return player.lives;
+}
 
 // Data that is safe to send to the players
 function publicRoomData(room) {
@@ -207,6 +212,7 @@ module.exports = {
   startGame,
   getCurrentPlayer,
   nextTurn, 
+  loseLife,
   submitAnswer,
   publicRoomData 
 };

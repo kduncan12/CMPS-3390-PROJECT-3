@@ -23,8 +23,8 @@ const io = new Server(server, { cors: { origin: "*" } });
 // The bomb starts with a random time in seconds
 // When passed with less than MIN_PASS seconds left, the next player gets min_pass_seconds
 // default: min 10 and max 30
-const BOMB_MIN_SECONDS = 10;
-const BOMB_MAX_SECONDS = 30;
+const BOMB_MIN_SECONDS = 6;
+const BOMB_MAX_SECONDS = 12;
 const MIN_PASS_SECONDS = 5;
 
 // removes the player from their room and tells everyone left in it
@@ -58,7 +58,7 @@ function clearTurnTimer(room) {
 
 // Random Bomb Length
 function randomBombMs() {
-  const seconds = 
+  const seconds =
     BOMB_MIN_SECONDS + Math.random() * (BOMB_MAX_SECONDS - BOMB_MIN_SECONDS);
   return Math.round(seconds * 1000);
 }
@@ -72,8 +72,8 @@ function startBomb(room, ms) {
   }, ms);
 }
 
-// Announces the explosion, passes the turn, and starts a new random bomb
-// (the player doesn't lose a life yet, that comes in the next place)
+// Announces the explosion, takes a life from the current player,
+// passes the turn, and starts a new random bomb
 function handleBombExploded(room) {
   // Do nothing if th eroom is empty or the game isn't running anymore
   if (room.players.length === 0 || room.status !== "playing") return;
@@ -82,9 +82,17 @@ function handleBombExploded(room) {
   const player = rooms.getCurrentPlayer(room);
   if (!player) return;
 
+  // The player whose turn it was loses a life
+  const livesLeft = rooms.loseLife(player);
+  const who = { id: player.id, nickname: player.nickname };
+
   io.to(room.code).emit("bomb-exploded", {
-    player : { id: player.id, nickname: player.nickname },
+    player: { id: player.id, nickname: player.nickname },
   });
+
+  // Tell everyone who lost a life, and refresh the player list so the lives update
+  io.to(room.code).emit("life-lost", { player: who, livesLeft });
+  io.to(room.code).emit("room-update", rooms.publicRoomData(room));
 
   rooms.nextTurn(room);
   sendTurnUpdate(room);
@@ -159,7 +167,7 @@ io.on("connection", (socket) => {
       answer: result.answer,
       correct: result.correct,
     });
-    
+
     // The bomb keeps its remaining time, but the next player always gets at least MIN_PASS seconds
     // A wrong answer changes nothing, so the player can try again
     if (result.correct) {
