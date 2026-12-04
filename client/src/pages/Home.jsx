@@ -35,30 +35,38 @@ function Home() {
                     <input type="text" name="playername" id="playername" placeholder="Your Name..."/>
                 </div>
 
-                <h1 className="center">Create Room</h1>
+                <h2 className="center">Create Room</h2>
                 <div className="container_med">
+                    <div className="inner_border">
 
-                    <form onSubmit={room_new}>
-                        <div className="input_twoline">
-                        <label>Room Name</label>
-                        <input type="text" name="roomname" id="roomname" placeholder="Your Room..."/>
-                        </div>
-                
-                        <button type="submit" className="redbutton">Start!</button>
-                    </form>
+                        <form onSubmit={room_new}>
+                            <div className="input_twoline">
+                            <label>Room Name</label>
+                            <input type="text" name="roomname" id="roomname" placeholder="Your Room..."/>
+                            </div>
+                    
+                            <button type="submit" className="redbutton">Start!</button>
+                        </form>
+
+                    </div>
                 </div>
 
-                <h1 className="center">Join Room</h1>
+
+                <h2 className="center">Join Room</h2>
 
                 <div className="container_med">
-                    <form onSubmit={room_join}>
-                        <div className="input_twoline">
-                        <label>Room Code</label>
-                        <input type="text" name="roomname" id="roomname" placeholder="Friend's Room..."/>
-                        </div>
-                
-                        <button className="redbutton">Join!</button>
-                    </form>
+                    <div className="inner_border">
+
+                        <form onSubmit={room_join}>
+                            <div className="input_twoline">
+                            <label>Room Code</label>
+                            <input type="text" name="roomcode" id="roomcode" placeholder="Friend's Room..."/>
+                            </div>
+                    
+                            <button className="redbutton">Join!</button>
+                        </form>
+                        
+                    </div>
                     
                 </div>
 

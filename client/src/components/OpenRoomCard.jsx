@@ -1,5 +1,3 @@
-
-
 function OpenRoomCard({room}){
 
     return <div className="roomcard">

@@ -12,7 +12,6 @@ body{
   background-color: #3e7aeb;
   color:#f4efe6;
   font-family: Pixel;
-  font-size: large;
 }
 
 .main{
@@ -24,6 +23,24 @@ body{
   padding: 10px;
   width: 50%;
   margin: 0;
+  align-content: center;
+}
+
+.full{
+  padding: 20px;
+}
+
+.double{
+  display: flex;
+  flex-direction: row;
+}
+
+.half{
+  width: 50%;
+}
+
+.left{
+  text-align: left;
 }
 
 .right{
@@ -32,6 +49,12 @@ body{
 
 .center{
   text-align: center;
+}
+
+.inner_border{
+  border: solid 2px #b7dade;
+  border-radius: 6px;
+  padding: 10px;
 }
 
 
@@ -57,14 +80,15 @@ body{
 .container_med{
   width: 60%;
   margin: 10px auto;
-  padding: 20px;
+  padding: 10px;
   background-color: #f4efe6;
   border-radius: 10px;
   text-align: center;
+  color: #023ca3;
 }
 
 .input_twoline{
-  margin: 20px 0;
+  margin: 10px 0;
 }
 
 .input_twoline>label{
@@ -109,23 +133,108 @@ body{
 }
 
 
+
+.border_title{
+  border: solid 3px #023ca3;
+  width: 40%;
+  margin: 0 auto;
+  border-radius: 10px;
+  background-color: #b7dade;
+}
+
+.border_title>h1{
+  color:#023ca3;
+}
+
+.border_title>h4{
+  background-color: #f4c75e;
+  color: #3e7aeb;
+  margin: 0 auto;
+  padding: 5px;
+  margin-bottom: 5px;
+  border-radius: 6px 6px 0 0;
+  border-bottom: solid 2px #69bbc8;
+
+}
+
+.center_box{
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.player, #host{
+  padding: 10px;
+  border-radius: 6px;
+  color: #023ca3;
+  text-align: center;
+}
+
+#host{
+  background-color: #023ca3;
+  color:#b7dade;
+}
+.player{
+  background-color: #b7dade;
+}
+
+.active{
+  border: solid 4px #f4c75e;
+}
+
+
+
+
 h1, h2, h3{
   font-family: Title;
   color: #f4c75e;
   font-weight: normal;
 }
 
-label{
-  font-size: large;
+h1{
+  font-size: 2.5em;
 }
+
+h2{
+  font-size: 2em;
+}
+
+h3{
+  font-size: 1.5em;
+}
+
+h4{
+  margin: 5px;
+  font-size: 1.5em;
+}
+
 
 input{
   font-family: Pixel;
-  font-size: medium;
   color:#023ca3;
 }
 
 button{
   font-family: Pixel;
-  font-size: medium;
+}
+
+.roomcard, label, input, button, p{
+  font-size: 1.2em;
+}
+
+@media (max-width: 600px){
+  .main{
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .border_title{
+    width: 80%;
+  }
+
+  .container_med{
+    width: 100%;
+  }
 }
