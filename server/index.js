@@ -5,6 +5,13 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const rooms = require("./rooms");
 
+const {
+  BOMB_MIN_SECONDS,
+  BOMB_MAX_SECONDS,
+  MIN_PASS_SECONDS,
+  NEXT_GAME_SECONDS,
+} = require("./config");
+
 // Express setup
 const app = express();
 app.use(cors());
@@ -18,15 +25,6 @@ app.get("/", (req, res) => {
 // socket.io setup
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
-
-//------- BOMB TIMER RULES ---------
-// The bomb starts with a random time in seconds
-// When passed with less than MIN_PASS seconds left, the next player gets min_pass_seconds
-// default: min 10 and max 30
-const BOMB_MIN_SECONDS = 10;
-const BOMB_MAX_SECONDS = 30;
-const MIN_PASS_SECONDS = 5;
-const NEXT_GAME_SECONDS = 5;
 
 // removes the player from their room and tells everyone left in it
 function leaveCurrentRoom(socket) {

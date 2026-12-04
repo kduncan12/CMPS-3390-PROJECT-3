@@ -1,13 +1,7 @@
+const { TOPICS, LIMITS } = require("./config");
+
 // Every room lives in this Map, keyed by its 4-letter code
 const rooms = new Map();
-
-// Allowed values
-const TOPICS = ["pokemon"];
-const LIMITS = {
-  lives: { min: 1, max: 5, default: 3 },
-  timer: { min: 5, max: 30, default: 10 },
-  maxPlayers: { min: 2, max: 8, default: 4 },
-};
 
 // Room Code Generator
 function generateCode() {
