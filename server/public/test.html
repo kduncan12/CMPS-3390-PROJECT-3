@@ -118,6 +118,14 @@
       addLog(data.player.nickname + " lost a life, lives left: " + data.livesLeft);
     });
 
+    // game-over: log who won and when the next game starts
+    socket.on("game-over", (data) => {
+      addLog(
+        "game-over, winner: " + (data.winner ? data.winner.nickname : "nobody") +
+        " | next game in " + data.nextGameIn + "s"
+      );
+    });
+
     socket.on("error-message", (data) => {
       errorText.textContent = data.message;
     });

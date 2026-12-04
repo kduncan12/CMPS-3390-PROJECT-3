@@ -23,9 +23,10 @@ const io = new Server(server, { cors: { origin: "*" } });
 // The bomb starts with a random time in seconds
 // When passed with less than MIN_PASS seconds left, the next player gets min_pass_seconds
 // default: min 10 and max 30
-const BOMB_MIN_SECONDS = 6;
-const BOMB_MAX_SECONDS = 12;
+const BOMB_MIN_SECONDS = 10;
+const BOMB_MAX_SECONDS = 30;
 const MIN_PASS_SECONDS = 5;
+const NEXT_GAME_SECONDS = 5;
 
 // removes the player from their room and tells everyone left in it
 function leaveCurrentRoom(socket) {
@@ -41,10 +42,11 @@ function leaveCurrentRoom(socket) {
 // Sends the current player, a placeholder prompt, and the time limit to the room
 function sendTurnUpdate(room) {
   const current = rooms.getCurrentPlayer(room);
+  //check: do nothing if there is no current player
+  if (!current) return;
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
     prompt: "Type 1 (correct) or 2 (wrong) - placeholder",
-    //timeLimit: room.settings.timer,
   });
 }
 
@@ -72,6 +74,40 @@ function startBomb(room, ms) {
   }, ms);
 }
 
+// Stops the bomb, marks the room as finished, announces the winner,
+// and schedules the next game to start automatically
+function endGame(room, winner) {
+  clearTurnTimer(room);
+  room.status = "finished";
+  io.to(room.code).emit("game-over", {
+    winner: winner ? { id: winner.id, nickname: winner.nickname } : null,
+    nextGameIn: NEXT_GAME_SECONDS,
+  });
+  io.to(room.code).emit("room-update", rooms.publicRoomData(room));
+
+  setTimeout(() => {
+    startNextGame(room);
+  }, NEXT_GAME_SECONDS * 1000);
+}
+
+// Resets lives and starts the first turn and a new bomb 
+// if too many players left, the room goes back to waiting
+function startNextGame(room) {
+  // Do nothing if everyone left while we were waiting
+  if (room.players.length === 0) return;
+
+  const started = rooms.restartGame(room);
+  io.to(room.code).emit("room-update", rooms.publicRoomData(room));
+  if (!started) return;
+
+  io.to(room.code).emit("game-started", {
+    players: room.players,
+    lives: room.settings.lives,
+  });
+  sendTurnUpdate(room);
+  startBomb(room, randomBombMs());
+}
+
 // Announces the explosion, takes a life from the current player,
 // passes the turn, and starts a new random bomb
 function handleBombExploded(room) {
@@ -93,6 +129,13 @@ function handleBombExploded(room) {
   // Tell everyone who lost a life, and refresh the player list so the lives update
   io.to(room.code).emit("life-lost", { player: who, livesLeft });
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
+
+  // Check for a winner: if one or no players have lives left, the game is over
+  const alive = rooms.getAlivePlayers(room);
+  if (alive.length <= 1) {
+    endGame(room, alive[0]);
+    return;
+  }
 
   rooms.nextTurn(room);
   sendTurnUpdate(room);

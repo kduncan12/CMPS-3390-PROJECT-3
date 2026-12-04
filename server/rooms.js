@@ -97,6 +97,12 @@ function leaveRoom(socketId) {
 
     room.players.splice(index, 1);
 
+    if (index < room.turnIndex) {
+      room.turnIndex -= 1;
+    } else if (index === room.turnIndex && room.turnIndex >= room.players.length) {
+      room.turnIndex = 0;
+    }
+
     if (room.players.length === 0) {
       rooms.delete(room.code);
       return { code: room.code, room: null };
@@ -123,9 +129,9 @@ function findRoomBySocket(socketId) {
 // Only the host can start the game, and only with 2+ players, set lives and the first turn
 function startGame(socketId) {
   const room = findRoomBySocket(socketId);
-  if (!room) return { error: "You're not in a room."};
-  if (room.host !== socketId) return { error: "Only the host can start the game."};
-  if (room.status != "waiting") return { error: "The game already started."}
+  if (!room) return { error: "You're not in a room." };
+  if (room.host !== socketId) return { error: "Only the host can start the game." };
+  if (room.status != "waiting") return { error: "The game already started." }
   if (room.players.length < 2) return { error: "At least 2 players are needed." };
 
   room.status = "playing";
@@ -166,10 +172,12 @@ function isCorrectAnswer(answer) {
 function submitAnswer(socketId, answer) {
   const room = findRoomBySocket(socketId);
   if (!room) return { error: "You're not in a room." };
-  if (room.status !== "playing") return {error: "The game hasn't started." };
+  if (room.status !== "playing") return { error: "The game hasn't started." };
 
   const player = getCurrentPlayer(room);
-  if (player.id !== socketId) return {error: "It's not your turn." };
+  // check: there should always be a current player
+  if (!player) return { error: "There is no active turn." };
+  if (player.id !== socketId) return { error: "It's not your turn." };
 
   if (typeof answer !== "string") return { error: "Answer must be a text." };
   const cleaned = answer.trim();
@@ -178,18 +186,39 @@ function submitAnswer(socketId, answer) {
   }
 
   const correct = isCorrectAnswer(cleaned);
-  
+
   // Only a correct answers moved the turn forward
   if (correct) {
     nextTurn(room);
   }
-  return {room, player, answer: cleaned, correct };
+  return { room, player, answer: cleaned, correct };
 }
 
 // takes one life from the player (never below 0) and returns how many are left
 function loseLife(player) {
   if (player.lives > 0) player.lives -= 1;
   return player.lives;
+}
+
+// Players still alive - returns the players who still have at least 1 life
+function getAlivePlayers(room) {
+  return room.players.filter((p) => p.lives > 0);
+}
+
+// Gives everyone full lives again and starts from the first player
+// If fewer than 2 players are left, the room goes back to waiting instead
+function restartGame(room) {
+  if (room.players.length < 2) {
+    room.status = "waiting";
+    return false;
+  }
+
+  room.status = "playing";
+  room.turnIndex = 0;
+  room.players.forEach((p) => {
+    p.lives = room.settings.lives;
+  });
+  return true;
 }
 
 // Data that is safe to send to the players
@@ -205,14 +234,16 @@ function publicRoomData(room) {
 }
 
 // Exports - everything that index.js is allowed to use
-module.exports = { 
-  createRoom, 
-  joinRoom, 
+module.exports = {
+  createRoom,
+  joinRoom,
   leaveRoom,
   startGame,
   getCurrentPlayer,
-  nextTurn, 
+  nextTurn,
   loseLife,
+  getAlivePlayers,
+  restartGame,
   submitAnswer,
-  publicRoomData 
+  publicRoomData
 };
