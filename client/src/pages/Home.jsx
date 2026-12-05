@@ -22,7 +22,9 @@ function Home() {
 
                 {rooms.map((room) => (
                     <div onClick={room_join}>
-                    <OpenRoomCard room={room} key={room.id}/>
+                        <div>
+                            <OpenRoomCard room={room} key={room.id}/>
+                        </div>
                     </div>
                 ))}
             </div>
@@ -63,7 +65,7 @@ function Home() {
                             <input type="text" name="roomcode" id="roomcode" placeholder="Friend's Room..."/>
                             </div>
                     
-                            <button className="redbutton">Join!</button>
+                            <button className="yellowbutton">Join!</button>
                         </form>
                         
                     </div>

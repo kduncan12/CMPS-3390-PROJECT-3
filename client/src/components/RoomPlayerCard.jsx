@@ -1,4 +1,5 @@
 function RoomPlayerCard({player}) {
+    
 
     if(player.host && !player.active){
         return (

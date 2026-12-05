@@ -1,6 +1,17 @@
+:root {
+  --main-bg-color: #3e7aeb;
+  --main-white: #f4efe6;
+  --light-highlight: #b7dade;
+  --mid-highlight: #69bbc8;
+  --yellow-accent: #f4c75e;
+  --red-accent: #ee4347;
+  --main-dark-color: #023ca3;
+  --outline-color: #ebabdf;
+}
+
 @font-face{
     font-family: Pixel;
-    src:url(./static/pokemon-emerald.woff2)  
+    src:url(./static/pokemon-emerald.woff2);
 }
 
 @font-face {
@@ -9,14 +20,15 @@
 }
 
 body{
-  background-color: #3e7aeb;
-  color:#f4efe6;
+  background-color: var(--main-bg-color);
+  color:var(--main-white);
   font-family: Pixel;
 }
 
 .main{
   display: flex;
   flex-direction: row;
+  height: 100%;
 }
 
 .section{
@@ -51,8 +63,12 @@ body{
   text-align: center;
 }
 
+.blue_text{
+  color: var(--main-bg-color)
+}
+
 .inner_border{
-  border: solid 2px #b7dade;
+  border: solid 2px var(--light-highlight);
   border-radius: 6px;
   padding: 10px;
 }
@@ -68,7 +84,7 @@ body{
 }
 
 .input_oneline>input{
-  background-color: #f4efe6;
+  background-color: var(--main-white);
   border: none;
   padding: 10px;
   border-radius: 6px;
@@ -81,10 +97,11 @@ body{
   width: 60%;
   margin: 10px auto;
   padding: 10px;
-  background-color: #f4efe6;
+  background-color: var(--main-white);
   border-radius: 10px;
   text-align: center;
-  color: #023ca3;
+  color: var(--main-dark-color);
+  outline: solid 2px var(--main-dark-color);
 }
 
 .input_twoline{
@@ -92,14 +109,14 @@ body{
 }
 
 .input_twoline>label{
-  color: #023ca3;
+  color: var(--main-dark-color);
   display: block;
   text-align: center;
   margin-bottom: 10px
 }
 
 .input_twoline>input{
-  background-color: #b7dade;
+  background-color: var(--light-highlight);
   text-align: center;
   border: none;
   padding: 10px;
@@ -110,23 +127,35 @@ body{
 
 
 .redbutton{
-  background-color: #ee4347;
+  background-color: var(--red-accent);
   padding: 10px;
   width: 6em;
   border: none;
   border-radius: 6px;
-  color: #b7dade;
+  color: var(--light-highlight);
+  margin: 5px;
+}
+
+.yellowbutton{
+  background-color: var(--yellow-accent);
+  padding: 10px;
+  width: 6em;
+  border: none;
+  border-radius: 6px;
+  color: var(--main-bg-color);
+  margin: 5px;
 }
 
 
 .roomcard{
-  background-color: #f4efe6;
-  color:#023ca3;
+  background-color: var(--main-white);
+  color: var(--main-dark-color);
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   border-radius: 10px;
-  border: solid 6px #b7dade;
+  border: solid 6px var(--light-highlight);
+  outline: solid 2px var(--main-dark-color);
   padding: 4px;
   margin: 10px auto;
   width: 50%;
@@ -135,25 +164,25 @@ body{
 
 
 .border_title{
-  border: solid 3px #023ca3;
+  border: solid 3px var(--main-dark-color);
   width: 40%;
   margin: 0 auto;
   border-radius: 10px;
-  background-color: #b7dade;
+  background-color: var(--light-highlight);
 }
 
 .border_title>h1{
-  color:#023ca3;
+  color: var(--main-dark-color);
 }
 
 .border_title>h4{
-  background-color: #f4c75e;
-  color: #3e7aeb;
+  background-color: var(--yellow-accent);
+  color: var(--main-bg-color);
   margin: 0 auto;
   padding: 5px;
   margin-bottom: 5px;
   border-radius: 6px 6px 0 0;
-  border-bottom: solid 2px #69bbc8;
+  border-bottom: solid 2px var(--mid-highlight);
 
 }
 
@@ -168,29 +197,226 @@ body{
 .player, #host{
   padding: 10px;
   border-radius: 6px;
-  color: #023ca3;
+  color: var(--main-dark-color);
   text-align: center;
 }
 
 #host{
-  background-color: #023ca3;
-  color:#b7dade;
+  background-color: var(--main-dark-color);
+  color:var(--light-highlight);
 }
 .player{
-  background-color: #b7dade;
+  background-color: var(--light-highlight);
 }
 
 .active{
-  border: solid 4px #f4c75e;
+  border: solid 4px var(--yellow-accent);
 }
 
+
+.gameheader{
+  display: flex;
+  flex-direction: row;
+
+}
+
+.headerspacer{
+  width: stretch;
+}
+
+.question_card{
+  background-color: var(--main-white);
+  border-radius: 10px;
+  min-width: 50%;
+  padding: 10px 20px;
+  border: 10px solid var(--light-highlight);
+  height: fit-content;
+  outline: solid 2px var(--main-dark-color);
+}
+
+.question_text{
+  font-family: Pixel;
+  color: var(--main-dark-color);
+  text-align: center;
+}
+
+.answersbox{
+  width: 100%;
+  margin: 0 10px;
+  padding: 0 0 20px 0;
+  height: 125px;
+}
+
+.boxlabel{
+  margin: 4px;
+  background-color: var(--mid-highlight);
+  border-radius: 6px;
+  text-align: center;
+  padding: 1px 0;
+}
+
+.boxcontent{
+  margin: 2px 4px;
+  background-color: var(--main-white);
+  border-radius: 6px;
+  border: 2px solid var(--light-highlight);
+  color: var(--main-dark-color);
+  padding: 5px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+
+.boxcontent>p{
+  margin: 5px;
+  margin-bottom: 10px;
+  width: 45%;
+}
+
+
+.bombsection{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40vh;
+  padding: 50px;
+}
+
+#bomb{
+  width: 25vh;
+  height: fit-content;
+  position: relative;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#bomb>img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#time{
+  position:absolute;
+  margin: auto;
+  font-size: 4em;
+}
+
+
+.playersection{
+  min-height: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+
+
+.bubble_box{
+  display:flex;
+  flex-direction: column;
+  width: 25vh; 
+}
+
+.speech_bubble{
+  background-color: var(--main-white);
+  color: var(--main-dark-color);
+  padding: 5px;
+  margin: 5px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+
+.name_bubble{
+  background-color: #ee4347;
+  color: var(--yellow-accent);
+  border: solid 4px var(--red-accent);
+  padding: 8px;
+  margin: 5px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.active_playerbubble{
+  background-color: var(--yellow-accent);
+  color: var(--main-bg-color);
+  border: solid 4px var(--yellow-accent)
+}
+
+.turn_playerbubble{
+  border: solid 4px var(--main-dark-color);
+}
+
+.dead_playerbubble{
+  background-color: var(--main-bg-color);
+  color: var(--light-highlight);
+  border: solid 4px var(--mid-highlight);
+}
+
+.faded_answer{
+  color: var(--mid-highlight);
+}
+
+.hide{
+  display: none;
+}
+
+.answer_bubble{
+  color: var(--main-dark-color);
+  border-radius: 24px;
+  text-align: center;
+  margin: 5px;
+  display: flex;
+  border: 3px solid var(--red-accent);
+}
+
+.input_bubble{
+  background-color: var(--main-white);
+  color: var(--main-dark-color);
+  border-radius: 20px;
+  text-align: center;
+  border: none;
+  padding: 8px;
+  font-size: 1.5em;
+  width: 100%;
+}
+
+.input_bubble:focus{
+  outline: none;
+}
+
+
+.lives_bubble{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lives_icon{
+  background-color: #69bbc8;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: fit-content;
+}
+
+.life_icon>img{
+  object-fit: contain;
+  width: 5vh;
+  height: 100%;
+}
 
 
 
 h1, h2, h3{
   font-family: Title;
-  color: #f4c75e;
-  font-weight: normal;
+  color: var(--yellow-accent);
+  font-weight: 300;
 }
 
 h1{
@@ -208,12 +434,17 @@ h3{
 h4{
   margin: 5px;
   font-size: 1.5em;
+  font-weight: 200;
 }
 
 
 input{
   font-family: Pixel;
-  color:#023ca3;
+  color:var(--main-dark-color);
+}
+
+input:focus{
+  outline: var(--outline-color) 2px solid;
 }
 
 button{
@@ -222,6 +453,14 @@ button{
 
 .roomcard, label, input, button, p{
   font-size: 1.2em;
+}
+
+
+
+@media (max-width: 1100px) {
+  .playersection{
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 600px){

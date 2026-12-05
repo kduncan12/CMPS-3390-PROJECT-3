@@ -16,6 +16,10 @@ function Room() {
         alert("starting");
     };
 
+    function disband_room(){
+        alert("disbanding");
+    }
+
     return (
         <>
             <div className="full">
@@ -49,7 +53,10 @@ function Room() {
                                 </div>
 
                                 {/* for host only */}
-                                <button className="redbutton" onClick={start_game} >Start Game!</button>
+                                <div>
+                                    <button className="redbutton" onClick={disband_room}>Disband Room</button>
+                                    <button className="yellowbutton" onClick={start_game} >Start Game</button>
+                                </div>
 
                             </div>
                         </div>
