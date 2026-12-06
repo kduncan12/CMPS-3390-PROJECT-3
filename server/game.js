@@ -7,7 +7,7 @@ function startGame(socketId) {
   const room = findRoomBySocket(socketId);
   if (!room) return { error: "You're not in a room." };
   if (room.host !== socketId) return { error: "Only the host can start the game." };
-  if (room.status != "waiting") return { error: "The game already started." }
+  if (room.status !== "waiting" && room.status !== "finished") return { error: "The game already started." }
   if (room.players.length < 2) return { error: "At least 2 players are needed." };
 
   room.status = "playing";

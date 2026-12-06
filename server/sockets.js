@@ -30,6 +30,7 @@ function sendTurnUpdate(room) {
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
     prompt: getPrompt(room),
+    timeLeftMs: Math.max(0, room.bombEndsAt - Date.now()),
   });
 }
 
@@ -44,7 +45,7 @@ function endGame(room, winner) {
   });
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
 
-  setTimeout(() => {
+  room.nextGameTimer = setTimeout(() => {
     startNextGame(room);
   }, NEXT_GAME_SECONDS * 1000);
 }
@@ -52,8 +53,9 @@ function endGame(room, winner) {
 // Resets lives and starts the first turn and a new bomb 
 // if too many players left, the room goes back to waiting
 function startNextGame(room) {
-  // Do nothing if everyone left while we were waiting
-  if (room.players.length === 0) return;
+  // Do nothing if the game was already restarted or the room was closed
+  room.nextGameTimer = null;
+  if (room.status !== "finished") return;
 
   const started = game.restartGame(room);
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
@@ -63,8 +65,8 @@ function startNextGame(room) {
     players: room.players,
     lives: room.settings.lives,
   });
-  sendTurnUpdate(room);
   startBomb(room, randomBombMs());
+  sendTurnUpdate(room);
 }
 
 // Announces the explosion, takes a life from the current player,
@@ -97,8 +99,8 @@ function handleBombExploded(room) {
   }
 
   game.nextTurn(room);
-  sendTurnUpdate(room);
   startBomb(room, randomBombMs());
+  sendTurnUpdate(room);
 }
 
 // ---- Player Connections ----
@@ -108,10 +110,10 @@ function onConnection(socket) {
 
   // Create a room - host makes a room: validate it, put the host in it, send back the code
   socket.on("create-room", (data) => {
-    const { nickname, topic, settings } = data || {};
+    const { nickname, roomName, topic, settings } = data || {};
     leaveCurrentRoom(socket);
 
-    const result = rooms.createRoom(socket.id, nickname, topic, settings);
+    const result = rooms.createRoom(socket.id, nickname, roomName, topic, settings);
     if (result.error) {
       socket.emit("error-message", { message: result.error });
       return;
@@ -146,13 +148,20 @@ function onConnection(socket) {
     }
 
     const room = result.room;
+
+    // If the host skipped the wait after a game, cancel the automatic restart
+    if (room.nextGameTimer) {
+      clearTimeout(room.nextGameTimer);
+      room.nextGameTimer = null;
+    }
+
     io.to(room.code).emit("room-update", rooms.publicRoomData(room));
     io.to(room.code).emit("game-started", {
       players: room.players,
       lives: room.settings.lives,
     });
-    sendTurnUpdate(room);
     startBomb(room, randomBombMs());
+    sendTurnUpdate(room);
   });
 
   // submit answer - player sends a guess: tells everyone the result, then annonuce the next turn
@@ -182,6 +191,26 @@ function onConnection(socket) {
   // leave room
   socket.on("leave-room", () => {
     leaveCurrentRoom(socket);
+  });
+
+  // disband room - host closes the room: stop the timers, tell everyone, and remove them from it
+  socket.on("disband-room", () => {
+    const result = rooms.disbandRoom(socket.id);
+    if (result.error) {
+      socket.emit("error-message", { message: result.error });
+      return;
+    }
+
+    const room = result.room;
+    clearTurnTimer(room);
+    if (room.nextGameTimer) {
+      clearTimeout(room.nextGameTimer);
+      room.nextGameTimer = null;
+    }
+    room.status = "closed";
+
+    io.to(room.code).emit("room-closed", { code: room.code });
+    io.in(room.code).socketsLeave(room.code);
   });
 
   // closing tab or losing connection removes the player automatically
