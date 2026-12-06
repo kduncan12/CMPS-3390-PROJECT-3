@@ -193,6 +193,26 @@ function onConnection(socket) {
     leaveCurrentRoom(socket);
   });
 
+  // disband room - host closes the room: stop the timers, tell everyone, and remove them from it
+  socket.on("disband-room", () => {
+    const result = rooms.disbandRoom(socket.id);
+    if (result.error) {
+      socket.emit("error-message", { message: result.error });
+      return;
+    }
+
+    const room = result.room;
+    clearTurnTimer(room);
+    if (room.nextGameTimer) {
+      clearTimeout(room.nextGameTimer);
+      room.nextGameTimer = null;
+    }
+    room.status = "closed";
+
+    io.to(room.code).emit("room-closed", { code: room.code });
+    io.in(room.code).socketsLeave(room.code);
+  });
+
   // closing tab or losing connection removes the player automatically
   socket.on("disconnect", () => {
     console.log("player disconnected:", socket.id);

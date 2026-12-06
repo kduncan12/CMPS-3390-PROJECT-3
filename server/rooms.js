@@ -108,6 +108,16 @@ function findRoomBySocket(socketId) {
   return null;
 }
 
+// Disband a room - only the host can close it, removes the room and returns it
+function disbandRoom(socketId) {
+  const room = findRoomBySocket(socketId);
+  if (!room) return { error: "You're not in a room." };
+  if (room.host !== socketId) return { error: "Only the host can disband the room." };
+
+  rooms.delete(room.code);
+  return { room };
+}
+
 // Data that is safe to send to the players
 function publicRoomData(room) {
   return {
@@ -127,5 +137,6 @@ module.exports = {
   joinRoom,
   leaveRoom,
   findRoomBySocket,
-  publicRoomData
+  publicRoomData,
+  disbandRoom,
 };

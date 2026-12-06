@@ -16,6 +16,7 @@
   <button id="join">Join room</button>
   <button id="start">Start game</button>
   <button id="leave">Leave room</button>
+  <button id="disband">Disband room</button>
   <br /><br />
   <input id="answer" placeholder="Answer (1 = correct)" />
   <button id="submit">Submit answer</button>
@@ -78,6 +79,12 @@
       playerList.innerHTML = "";
     };
 
+    // Disband room button (host only)
+    document.getElementById("disband").onclick = () => {
+      errorText.textContent = "";
+      socket.emit("disband-room");
+    };
+
     socket.on("room-update", (room) => {
       roomTitle.textContent = room.name + " - Room " + room.code + " (" + room.status + ")";
       playerList.innerHTML = "";
@@ -127,6 +134,13 @@
         "game-over, winner: " + (data.winner ? data.winner.nickname : "nobody") +
         " | next game in " + data.nextGameIn + "s"
       );
+    });
+
+    // room-closed: the host disbanded the room
+    socket.on("room-closed", () => {
+      addLog("room-closed by the host");
+      roomTitle.textContent = "";
+      playerList.innerHTML = "";
     });
 
     socket.on("error-message", (data) => {
