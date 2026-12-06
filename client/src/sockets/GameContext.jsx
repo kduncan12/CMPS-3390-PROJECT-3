@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import socket from "./socket";
+import { nicknameError, roomNameError, roomCodeError, answerError } from "./validate";
+import Room from "../models/Room";
 
 // The shared box that every page reads from
 const GameContext = createContext(null);
@@ -37,8 +39,9 @@ export function GameProvider({ children }) {
 
     // Keep the room up to date, and go to the lobby whenever the room is waiting
     function onRoomUpdate(data) {
-      setRoom(data);
-      if (data.status === "waiting" && window.location.pathname !== "/room") {
+      const newRoom = new Room(data);
+      setRoom(newRoom);
+      if (newRoom.isWaiting && window.location.pathname !== "/room") {
         navigate("/room");
       }
     }
@@ -112,11 +115,24 @@ export function GameProvider({ children }) {
 
   // Actions the pages can call (each one sends an event to the server)
   function createRoom(nickname, roomName) {
+    // check in the input first, and only send it if it look valid
+    const problem = nicknameError(nickname) || roomNameError(roomName);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
     setError("");
     socket.emit("create-room", { nickname, roomName, topic: "pokemon" });
   }
 
   function joinRoom(roomCode, nickname) {
+    const problem = nicknameError(nickname) || roomCodeError(roomCode);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
     setError("");
     socket.emit("join-room", { roomCode, nickname });
   }
@@ -127,6 +143,12 @@ export function GameProvider({ children }) {
   }
 
   function submitAnswer(answer) {
+    const problem = answerError(answer);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
     setError("");
     socket.emit("submit-answer", { answer });
   }
