@@ -13,7 +13,7 @@ const LIMITS = {
 const BOMB_MIN_SECONDS = 6;
 const BOMB_MAX_SECONDS = 12;
 const MIN_PASS_SECONDS = 5;
-const NEXT_GAME_SECONDS = 5;
+const NEXT_GAME_SECONDS = 10;
 
 module.exports = {
   TOPICS,

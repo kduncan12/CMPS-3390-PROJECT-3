@@ -45,7 +45,7 @@ function endGame(room, winner) {
   });
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
 
-  setTimeout(() => {
+  room.nextGameTimer = setTimeout(() => {
     startNextGame(room);
   }, NEXT_GAME_SECONDS * 1000);
 }
@@ -53,8 +53,9 @@ function endGame(room, winner) {
 // Resets lives and starts the first turn and a new bomb 
 // if too many players left, the room goes back to waiting
 function startNextGame(room) {
-  // Do nothing if everyone left while we were waiting
-  if (room.players.length === 0) return;
+  // Do nothing if the game was already restarted or the room was closed
+  room.nextGameTimer = null;
+  if (room.status !== "finished") return;
 
   const started = game.restartGame(room);
   io.to(room.code).emit("room-update", rooms.publicRoomData(room));
@@ -147,6 +148,13 @@ function onConnection(socket) {
     }
 
     const room = result.room;
+
+    // If the host skipped the wait after a game, cancel the automatic restart
+    if (room.nextGameTimer) {
+      clearTimeout(room.nextGameTimer);
+      room.nextGameTimer = null;
+    }
+
     io.to(room.code).emit("room-update", rooms.publicRoomData(room));
     io.to(room.code).emit("game-started", {
       players: room.players,
