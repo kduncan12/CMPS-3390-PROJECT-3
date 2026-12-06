@@ -95,9 +95,12 @@
       addLog("game-started, lives: " + data.lives);
     });
 
-    // log whose turn it is and the prompt
+    // log whose turn it is, the prompt, and how many seconds are left on the bomb
     socket.on("turn-update", (data) => {
-      addLog("turn-update: " + data.currentPlayer.nickname + " | " + data.prompt);
+      addLog(
+        "turn-update: " + data.currentPlayer.nickname + " | " + data.prompt +
+        " | " + Math.ceil(data.timeLeftMs / 1000) + "s left"
+      );
     });
 
     // answer-result: log who answered, what they said, and if it was correct

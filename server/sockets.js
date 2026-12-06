@@ -30,6 +30,7 @@ function sendTurnUpdate(room) {
   io.to(room.code).emit("turn-update", {
     currentPlayer: { id: current.id, nickname: current.nickname },
     prompt: getPrompt(room),
+    timeLeftMs: Math.max(0, room.bombEndsAt - Date.now()),
   });
 }
 
@@ -63,8 +64,8 @@ function startNextGame(room) {
     players: room.players,
     lives: room.settings.lives,
   });
-  sendTurnUpdate(room);
   startBomb(room, randomBombMs());
+  sendTurnUpdate(room);
 }
 
 // Announces the explosion, takes a life from the current player,
@@ -97,8 +98,8 @@ function handleBombExploded(room) {
   }
 
   game.nextTurn(room);
-  sendTurnUpdate(room);
   startBomb(room, randomBombMs());
+  sendTurnUpdate(room);
 }
 
 // ---- Player Connections ----
@@ -151,8 +152,8 @@ function onConnection(socket) {
       players: room.players,
       lives: room.settings.lives,
     });
-    sendTurnUpdate(room);
     startBomb(room, randomBombMs());
+    sendTurnUpdate(room);
   });
 
   // submit answer - player sends a guess: tells everyone the result, then annonuce the next turn
