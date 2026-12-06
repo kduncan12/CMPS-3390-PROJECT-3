@@ -91,6 +91,14 @@ function restartGame(room) {
   return true;
 }
 
+// After a player leaves, make sure the turn points at a player who still has lives
+// The player after the one who left slid into the same spot in the list, so they might be eliminated
+function fixTurn(room) {
+  const current = room.players[room.turnIndex];
+  if (current && current.lives > 0) return current;
+  return nextTurn(room);
+}
+
 module.exports = {
   startGame,
   getCurrentPlayer,
@@ -99,4 +107,5 @@ module.exports = {
   getAlivePlayers,
   restartGame,
   submitAnswer,
+  fixTurn,
 };

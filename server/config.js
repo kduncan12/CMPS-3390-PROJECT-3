@@ -10,8 +10,8 @@ const LIMITS = {
 // The bomb starts with a random time in seconds
 // When passed with less than MIN_PASS seconds left, the next player gets min_pass_seconds
 // default: min 10 and max 30
-const BOMB_MIN_SECONDS = 10;
-const BOMB_MAX_SECONDS = 30;
+const BOMB_MIN_SECONDS = 6;
+const BOMB_MAX_SECONDS = 12;
 const MIN_PASS_SECONDS = 5;
 const NEXT_GAME_SECONDS = 10;
 

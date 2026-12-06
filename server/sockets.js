@@ -19,6 +19,28 @@ function leaveCurrentRoom(socket) {
   socket.leave(result.code);
   if (result.room) {
     io.to(result.code).emit("room-update", rooms.publicRoomData(result.room));
+    // if a game is running, check what this means for it
+    if (result.room.status === "playing") {
+      handlePlayerLeftDuringGame(result.room, result.wasCurrentTurn);
+    }
+  }
+}
+
+// A player left while the game was running: end the game if only one is left alive,
+// or pass the bomb on if it was their turn
+function handlePlayerLeftDuringGame(room, wasCurrentTurn) {
+  const alive = game.getAlivePlayers(room);
+  if (alive.length <= 1) {
+    endGame(room, alive[0]);
+    return;
+  }
+
+  if (wasCurrentTurn) {
+    // skip to a player who still has lives, then keep the bomb's remaining time (at least MIN_PASS seconds)
+    game.fixTurn(room);
+    const remaining = room.bombEndsAt - Date.now();
+    startBomb(room, Math.max(remaining, MIN_PASS_SECONDS * 1000));
+    sendTurnUpdate(room);
   }
 }
 
