@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { useNavigate } from "react-router-dom";
 import socket from "./socket";
 import { nicknameError, roomNameError, roomCodeError, answerError } from "./validate";
+import Room from "../models/Room";
 
 // The shared box that every page reads from
 const GameContext = createContext(null);
@@ -38,8 +39,9 @@ export function GameProvider({ children }) {
 
     // Keep the room up to date, and go to the lobby whenever the room is waiting
     function onRoomUpdate(data) {
-      setRoom(data);
-      if (data.status === "waiting" && window.location.pathname !== "/room") {
+      const newRoom = new Room(data);
+      setRoom(newRoom);
+      if (newRoom.isWaiting && window.location.pathname !== "/room") {
         navigate("/room");
       }
     }

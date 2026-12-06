@@ -11,13 +11,13 @@ function Room() {
     if (!room) return <Navigate to="/" />;
 
     // is this player the host
-    const isHost = room.host === myId;
+    const isHost = room.isHost(myId);
 
     // players in the shape RoomPlayerCard expects (host and "you" flags)
     const players = room.players.map((p) => ({
         id: p.id,
         nickname: p.nickname,
-        host: p.id === room.host,
+        host: room.isHost(p.id),
         active: p.id === myId,
     }));
 
