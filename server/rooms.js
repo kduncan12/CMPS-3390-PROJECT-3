@@ -78,6 +78,9 @@ function leaveRoom(socketId) {
     const index = room.players.findIndex((p) => p.id === socketId);
     if (index === -1) continue;
 
+    // was it this player's turn in a running game (checked before they are removed)
+    const wasCurrentTurn = room.status === "playing" && index === room.turnIndex;
+
     room.players.splice(index, 1);
 
     if (index < room.turnIndex) {
@@ -93,7 +96,7 @@ function leaveRoom(socketId) {
     if (room.host === socketId) {
       room.host = room.players[0].id;
     }
-    return { code: room.code, room };
+    return { code: room.code, room, wasCurrentTurn };
   }
   return null;
 }
