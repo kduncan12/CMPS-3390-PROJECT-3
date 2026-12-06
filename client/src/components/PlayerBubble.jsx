@@ -20,7 +20,7 @@ function PlayerBubble( {player} ) {
                     {/* input bubble */}
                     <div className={`
                     ${ (player.isActivePlayer && player.isTurn) ? "answer_bubble" : "hide" } `}>
-                        <input type="text" className="input_bubble" autoFocus/>
+                        <input type="text" className="input_bubble" placeholder="Answer Quick!" autoFocus/>
                     </div>
                     
                     {/* name bubble */}

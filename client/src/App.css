@@ -45,6 +45,8 @@ body{
 .double{
   display: flex;
   flex-direction: row;
+  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 .half{
@@ -165,7 +167,7 @@ body{
 
 .border_title{
   border: solid 3px var(--main-dark-color);
-  width: 40%;
+  width: 65vh;
   margin: 0 auto;
   border-radius: 10px;
   background-color: var(--light-highlight);
@@ -199,6 +201,8 @@ body{
   border-radius: 6px;
   color: var(--main-dark-color);
   text-align: center;
+  width: 20vh;
+  border: #ffffff00 solid 4px;
 }
 
 #host{
@@ -474,6 +478,9 @@ button{
   }
 
   .container_med{
+    width: 100%;
+  }
+  .section{
     width: 100%;
   }
 }
