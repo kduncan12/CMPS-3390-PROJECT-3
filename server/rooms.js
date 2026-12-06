@@ -1,5 +1,5 @@
 const { TOPICS, LIMITS } = require("./config");
-const { cleanNickname, cleanSetting } = require("./validation");
+const { cleanNickname, cleanSetting, cleanRoomName } = require("./validation");
 
 // Every room lives in this Map, keyed by its 4-letter code
 const rooms = new Map();
@@ -19,9 +19,13 @@ function generateCode() {
 
 // Creates a room
 // Validates input, then builds a room with the host as the first player
-function createRoom(socketId, nickname, topic, settings) {
+function createRoom(socketId, nickname, roomName, topic, settings) {
   const name = cleanNickname(nickname);
   if (!name) return { error: "Nickname must be 1-15 characters." };
+
+  const cleanedRoomName = cleanRoomName(roomName);
+  if (!cleanedRoomName) return { error: "Room name must be 1-20 characters." };
+
   if (!TOPICS.includes(topic)) return { error: "Unknown topic." };
 
   const input = settings && typeof settings === "object" ? settings : {};
@@ -34,6 +38,7 @@ function createRoom(socketId, nickname, topic, settings) {
 
   const room = {
     code: generateCode(),
+    name: cleanedRoomName,
     host: socketId,
     topic: topic,
     settings: { lives, timer, maxPlayers },
@@ -107,6 +112,7 @@ function findRoomBySocket(socketId) {
 function publicRoomData(room) {
   return {
     code: room.code,
+    name: room.name,
     host: room.host,
     topic: room.topic,
     settings: room.settings,

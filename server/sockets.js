@@ -108,10 +108,10 @@ function onConnection(socket) {
 
   // Create a room - host makes a room: validate it, put the host in it, send back the code
   socket.on("create-room", (data) => {
-    const { nickname, topic, settings } = data || {};
+    const { nickname, roomName, topic, settings } = data || {};
     leaveCurrentRoom(socket);
 
-    const result = rooms.createRoom(socket.id, nickname, topic, settings);
+    const result = rooms.createRoom(socket.id, nickname, roomName, topic, settings);
     if (result.error) {
       socket.emit("error-message", { message: result.error });
       return;

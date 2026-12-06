@@ -47,6 +47,7 @@
       errorText.textContent = "";
       socket.emit("create-room", {
         nickname: nicknameInput.value,
+        roomName: "Test room",
         topic: "pokemon",
       });
     };
@@ -78,7 +79,7 @@
     };
 
     socket.on("room-update", (room) => {
-      roomTitle.textContent = "Room " + room.code + " (" + room.status + ")";
+      roomTitle.textContent = room.name + " - Room " + room.code + " (" + room.status + ")";
       playerList.innerHTML = "";
       room.players.forEach((p) => {
         const li = document.createElement("li");
