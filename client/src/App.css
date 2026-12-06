@@ -196,7 +196,7 @@ body{
   flex-direction: column;
 }
 
-.player, #host{
+.player, .host{
   padding: 10px;
   border-radius: 6px;
   color: var(--main-dark-color);
@@ -205,7 +205,7 @@ body{
   border: #ffffff00 solid 4px;
 }
 
-#host{
+.host{
   background-color: var(--main-dark-color);
   color:var(--light-highlight);
 }

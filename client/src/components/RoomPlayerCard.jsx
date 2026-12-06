@@ -3,13 +3,13 @@ function RoomPlayerCard({player}) {
 
     if(player.host && !player.active){
         return (
-            <p id="host">{player.nickname}</p>
+            <p className="host">{player.nickname}</p>
         )
     }
 
     if(player.host && player.active){
         return (
-            <p id="host" className="active">{player.nickname}</p>
+            <p className="host active">{player.nickname}</p>
         )
     }
 
