@@ -4,6 +4,16 @@ import socket from "./socket";
 import { nicknameError, roomNameError, roomCodeError, answerError } from "./validate";
 import Room from "../models/Room";
 
+import playCorrectBeep from "../hooks/playCorrectBeep";
+import playErrorSound from "../hooks/playErrorSound";
+import playClickSound from "../hooks/playClickSound";
+import playBoomSound from "../hooks/playBoomSound";
+
+const { playingCorrectBeep } = playCorrectBeep();
+const { playingErrorSound } = playErrorSound();
+const { playingClickSound } = playClickSound();
+const { playingBoomSound } = playBoomSound();
+
 // The shared box that every page reads from
 const GameContext = createContext(null);
 
@@ -69,7 +79,15 @@ export function GameProvider({ children }) {
       setLastAnswers((old) => ({ ...old, [data.player.id]: data.answer }));
       if (data.correct) {
         setTakenAnswers((old) => [...old, data.answer]);
+        playingCorrectBeep(); // good beep played if answer is valid
+      } else {
+        playingErrorSound(); // error sound is played if answer is not valid
       }
+    }
+
+    // Play the explosion sound when a player loses a life
+    function onLifeLost() {
+      playingBoomSound();
     }
 
     // Game over: save the winner and when the next game starts, then show the winner screen
@@ -96,6 +114,7 @@ export function GameProvider({ children }) {
     socket.on("game-started", onGameStarted);
     socket.on("turn-update", onTurnUpdate);
     socket.on("answer-result", onAnswerResult);
+    socket.on("life-lost", onLifeLost);
     socket.on("game-over", onGameOver);
     socket.on("room-closed", onRoomClosed);
     socket.on("error-message", onErrorMessage);
@@ -107,6 +126,7 @@ export function GameProvider({ children }) {
       socket.off("game-started", onGameStarted);
       socket.off("turn-update", onTurnUpdate);
       socket.off("answer-result", onAnswerResult);
+      socket.off("life-lost", onLifeLost);
       socket.off("game-over", onGameOver);
       socket.off("room-closed", onRoomClosed);
       socket.off("error-message", onErrorMessage);
@@ -115,13 +135,14 @@ export function GameProvider({ children }) {
 
   // Actions the pages can call (each one sends an event to the server)
   function createRoom(nickname, roomName) {
-    // check in the input first, and only send it if it look valid
+    // Check the input first, and only send it if it looks valid
     const problem = nicknameError(nickname) || roomNameError(roomName);
     if (problem) {
       setError(problem);
       return;
     }
 
+    playingClickSound();
     setError("");
     socket.emit("create-room", { nickname, roomName, topic: "pokemon" });
   }
@@ -133,11 +154,13 @@ export function GameProvider({ children }) {
       return;
     }
 
+    playingClickSound();
     setError("");
     socket.emit("join-room", { roomCode, nickname });
   }
 
   function startGame() {
+    playingClickSound();
     setError("");
     socket.emit("start-game");
   }
@@ -154,12 +177,14 @@ export function GameProvider({ children }) {
   }
 
   function leaveRoom() {
+    playingClickSound();
     socket.emit("leave-room");
     clearGame();
     navigate("/");
   }
 
   function disbandRoom() {
+    playingClickSound();
     socket.emit("disband-room");
   }
 

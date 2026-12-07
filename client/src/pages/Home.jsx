@@ -1,6 +1,8 @@
 import OpenRoomCard from "../components/OpenRoomCard"
 import { useState } from "react"
 import { useGame } from "../sockets/GameContext"
+import SoundToggle from "../components/SoundToggle"
+
 
 function Home() {
     const rooms = [
@@ -30,6 +32,7 @@ function Home() {
     };
 
     return (
+        <>
         <div className="main">
             <div className="section">
                 <h1 className="center">Open Rooms</h1>
@@ -93,6 +96,7 @@ function Home() {
 
             </div>
         </div>
+        </>
     )
 }
 
