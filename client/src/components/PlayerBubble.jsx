@@ -65,7 +65,7 @@ function PlayerBubble({ player }) {
 
                         {...Array(lostlives).keys().map((heart) => (
                             <div className="life_icon">
-                                <img src={DeadHeart} alt="red heart" />
+                                <img src={DeadHeart} alt="blue heart" />
                             </div>
                         ))}
 
@@ -93,7 +93,7 @@ function PlayerBubble({ player }) {
                     <div className="lives_bubble">
                         {...Array(lostlives).keys().map((heart) => (
                             <div className="life_icon">
-                                <img src={DeadHeart} alt="red heart" />
+                                <img src={DeadHeart} alt="blue heart" />
                             </div>
                         ))}
                     </div>

@@ -51,7 +51,7 @@ function Game() {
                         <h1 id="time">{secondsLeft}</h1>
                     </div>
                     {/* error from the server, like answering out of turn */}
-                    {error && <p style={{ color: "red" }}>{error}</p>}
+                    {error && <p className="error_text top">{error}</p>}
                 </div>
 
                 <div className="playersection">

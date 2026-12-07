@@ -269,6 +269,7 @@ body{
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  min-height: 100%;
 }
 
 
@@ -332,6 +333,7 @@ body{
   margin: 5px;
   border-radius: 20px;
   text-align: center;
+  min-height: 2em;
 }
 
 
@@ -432,6 +434,19 @@ body{
   margin: 0;
   color: var(--main-dark-color)
 }
+
+.error_text{
+  color: var(--red-accent);
+  background-color: var(--main-white);
+  padding: 5px;
+  border-radius: 6px;
+}
+
+.top{
+  position: fixed;
+  top: 5px;
+}
+
 
 button:hover{
   cursor: pointer;

@@ -45,7 +45,7 @@ function Bomb() {
                         {!isHost && <p>Next game in {secondsLeft}s</p>}
 
                         {/* error from the server */}
-                        {error && <p style={{ color: "red" }}>{error}</p>}
+                        {error && <p className="error_text">{error}</p>}
 
                     </div>
                 </div>

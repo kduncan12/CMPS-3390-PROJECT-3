@@ -73,7 +73,7 @@ function Room() {
                                     </div>
                                 )}
                                 {/* error from the server, like needing 2 players */}
-                                {error && <p style={{ color: "red" }}>{error}</p>}
+                                {error && <p className="error_text">{error}</p>}
 
                             </div>
                         </div>

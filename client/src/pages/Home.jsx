@@ -55,7 +55,7 @@ function Home() {
                 </div>
                 
                 {/* error from the server, like a wrong room code */}
-                {error && <p style={{ color: "red" }}>{error}</p>}
+                {error && <p className="error_text top">{error}</p>}
 
                 <h2 className="center">Create Room</h2>
                 <div className="container_med">
