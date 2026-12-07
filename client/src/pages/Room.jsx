@@ -24,7 +24,7 @@ function Room() {
     // theme, timer, lives, players
     const settings = [
         room.topic === "pokemon" ? "Pokémon" : room.topic,
-        "10-30 sec.",
+        "20-25 sec.",
         room.settings.lives + " total",
         room.settings.maxPlayers + " max.",
     ];
