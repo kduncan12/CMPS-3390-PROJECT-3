@@ -41,7 +41,7 @@ export function GameProvider({ children }) {
     function onRoomUpdate(data) {
       const newRoom = new Room(data);
       setRoom(newRoom);
-      if (newRoom.isWaiting && window.location.pathname !== "/room") {
+      if (newRoom.isWaiting() && window.location.pathname !== "/room") {
         navigate("/room");
       }
     }
