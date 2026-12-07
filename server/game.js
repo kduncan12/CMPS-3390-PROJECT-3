@@ -15,6 +15,7 @@ function startGame(socketId) {
   room.players.forEach((p) => {
     p.lives = room.settings.lives;
   });
+  room.usedAnswers = new Set(); // no answers used yet this game
   return { room };
 }
 
@@ -88,6 +89,7 @@ function restartGame(room) {
   room.players.forEach((p) => {
     p.lives = room.settings.lives;
   });
+  room.usedAnswers = new Set(); // no answers used yet this game
   return true;
 }
 
