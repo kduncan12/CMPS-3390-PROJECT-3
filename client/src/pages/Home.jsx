@@ -47,7 +47,7 @@ function Home() {
             </div>
 
             <div className="section">
-                <h3 className="right">Gamenamehere</h3>
+                <h3 className="right">Bomb Rush</h3>
 
                 <div className="input_oneline">
                     <label>Player</label>
