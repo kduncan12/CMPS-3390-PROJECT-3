@@ -2,6 +2,18 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { useNavigate } from "react-router-dom";
 import socket from "./socket";
 
+import playCorrectBeep from "../hooks/playCorrectBeep"; 
+import playErrorSound from "../hooks/playErrorSound"; 
+import playClickSound from "../hooks/playClickSound";
+import playBoomSound from "../hooks/playBoomSound";
+
+const { playingCorrectBeep } = playCorrectBeep();
+const { playingErrorSound } = playErrorSound();
+const { playingClickSound } = playClickSound();
+const { playingBoomSound } = playBoomSound();
+
+
+
 // The shared box that every page reads from
 const GameContext = createContext(null);
 
@@ -66,6 +78,9 @@ export function GameProvider({ children }) {
       setLastAnswers((old) => ({ ...old, [data.player.id]: data.answer }));
       if (data.correct) {
         setTakenAnswers((old) => [...old, data.answer]);
+        playingCorrectBeep(); // good beep played if answer is valid
+      } else {
+        playingErrorSound(); // error sound is played if answer is not valid
       }
     }
 
@@ -112,16 +127,19 @@ export function GameProvider({ children }) {
 
   // Actions the pages can call (each one sends an event to the server)
   function createRoom(nickname, roomName) {
+    playingClickSound();
     setError("");
     socket.emit("create-room", { nickname, roomName, topic: "pokemon" });
   }
 
   function joinRoom(roomCode, nickname) {
+    playingClickSound();
     setError("");
     socket.emit("join-room", { roomCode, nickname });
   }
 
   function startGame() {
+    playingClickSound();
     setError("");
     socket.emit("start-game");
   }
@@ -132,12 +150,14 @@ export function GameProvider({ children }) {
   }
 
   function leaveRoom() {
+    playingClickSound();
     socket.emit("leave-room");
     clearGame();
     navigate("/");
   }
 
   function disbandRoom() {
+    playingClickSound();
     socket.emit("disband-room");
   }
 
