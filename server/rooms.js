@@ -121,6 +121,24 @@ function disbandRoom(socketId) {
   return { room };
 }
 
+// List open rooms - every room still waiting for players, with only what the start screen shows
+function listOpenRooms() {
+  const openRooms = [];
+  for (const room of rooms.values()) {
+    if (room.status === "waiting") {
+      const hostPlayer = room.players.find((p) => p.id === room.host);
+      openRooms.push({
+        code: room.code,
+        name: room.name,
+        host: hostPlayer.nickname,
+        players: room.players.length,
+        maxPlayers: room.settings.maxPlayers,
+      });
+    }
+  }
+  return openRooms;
+}
+
 // Data that is safe to send to the players
 function publicRoomData(room) {
   return {
@@ -142,4 +160,5 @@ module.exports = {
   findRoomBySocket,
   publicRoomData,
   disbandRoom,
+  listOpenRooms,
 };
